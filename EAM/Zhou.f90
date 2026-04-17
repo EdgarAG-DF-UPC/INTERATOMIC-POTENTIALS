@@ -139,7 +139,31 @@ REAL*8 FUNCTION phi_Zhou(r)
 
     return
 END FUNCTION phi_Zhou
+REAL*8 FUNCTION der_phi_ZHOU(r)
+    IMPLICIT NONE
+    REAL*8, intent(in) :: r
+    ! REAL*8 re, fe, rhoe, alpha, beta, A, B, kappa, lambda, eta, FFe
+    ! REAL*8, dimension(0:3) :: Fn, F
+    REAL*8 funcio, factor, x
+    REAL*8 re, fe, rhoe, rhos, alpha, beta, A, B, kappa, lambda, Fn(0:3), F(0:3), eta, FFe
+    COMMON /Zhou/ re, fe, rhoe, rhos, alpha, beta, A, B, kappa, lambda, Fn, F, eta, FFe
 
+    x = r / re
+    der_phi_ZHOU = ( funcio(r,re,A,alpha,kappa) * factor(r/re,A,alpha,kappa) &
+                   - funcio(r,re,B,beta,lambda) * factor(r/re,B,beta,lambda) ) / re
+
+    return
+END FUNCTION der_phi_ZHOU
+
+
+REAL*8 FUNCTION factor(x, C, gamma, delta)
+    IMPLICIT NONE
+    REAL*8, intent(in) :: x, C, gamma, delta
+
+    factor = -(gamma + 20d0*(x - delta)**19d0 / (1d0 + (x - delta)**20d0))
+
+    return
+END FUNCTION factor
 REAL*8 FUNCTION funcio(r, re, C, gamma, delta)
     IMPLICIT NONE
     REAL*8, intent(in) :: r, re, C, gamma, delta

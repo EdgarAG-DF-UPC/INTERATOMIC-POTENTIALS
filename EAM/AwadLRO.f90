@@ -10,6 +10,40 @@ REAL*8 FUNCTION phi_Li_Awad(r)
     endif
     RETURN
 END FUNCTION phi_Li_Awad
+REAL*8 FUNCTION der_phi_Li_Awad(r)
+    IMPLICIT NONE
+    REAL*8 r, dphi
+    !Attractive term parameters:
+    REAL*8, parameter :: A1=0.290231d0, A2=1.383589d0
+    REAL*8, parameter :: B1=1.692128d0, B2=4.237653d0
+    REAL*8, parameter :: C1=1.128630d0, C2=-1.802154d0
+    REAL*8, parameter :: D1=0.290181d0, D2=0.290311d0
+    REAL*8, parameter :: E1=1.307873d0, E2=-0.000074d0, E3=1.021786d0, E4=0.000066d0
+    REAL*8, parameter :: F1=0.740131d0, F2=0.753327d0
+    REAL*8, parameter ::  r1=0.312355d0, r2=0.787057d0, r3=1.212659d0, r4=1.641811d0, r5=0.524198d0, r6=1.204905d0
+    !Repulsive term parameters:
+    REAL*8, parameter ::  A=1.209005d0, B=2.218267d0, C=2.115713d0, D=2.280588d0, E=8.313021d0, F=-0.75781d0, G=-7.187612d0
+    !Parametrization coefficients of the NPA and LRO potentials:
+    ! REAL*8, parameter :: w=1.00d0, rc=7.50d0, S = 0.00d0, sigma=1.00d0, rs = 0.00d0 !NPA
+    REAL*8, parameter :: w=0.825d0, rc=7.50d0, S=-0.00046d0, sigma=1.21d0, rs=0.07d0
+    !COMMON/PARAMS/w, rc, S, sigma, rs
+
+    dphi = 0d0
+
+    if (r .lt. rc) then
+        if (r .ge. 2.0d0 + rs) then
+            dphi = w*A1*(r1/(r-rs))**B1 * (-B1/(r-rs)*dcos(E1*((r-rs)/r2 + C1)) - E1/r2*dsin(E1*((r-rs)/r2 + C1))) + &
+            (E2*F1/r3)*dexp(D1+F1*(r-rs)/r3) + &
+            w*A2*(r4/(r-rs))**B2 * (-B2/(r-rs)*dsin(E3*((r-rs)/r5 + C2)) + E3/r5*dcos(E3*((r-rs)/r5 + C2))) + &
+            (E4*F2/r6)*dexp(D2+F2*(r-rs)/r6) + &
+            (-S/sigma)*dexp((rc-r)/sigma)
+        else
+            dphi = (C*A/B)*(r/B)**(C-1d0) + (D*F/E)*(r/E)**(F-1d0)
+        endif
+    endif
+    der_phi_Li_Awad = dphi
+    RETURN
+END FUNCTION der_phi_Li_Awad
 
 REAL*8 FUNCTION phiatt(r)
     IMPLICIT NONE

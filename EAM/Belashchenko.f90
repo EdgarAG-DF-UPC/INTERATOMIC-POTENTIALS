@@ -18,6 +18,36 @@ REAL*8 FUNCTION phi_li(r)
     return
 END FUNCTION phi_li
 
+REAL*8 FUNCTION der_phi_Li(r)
+    ! returns the pairwise potential of lithium-lithium (in eV)
+    IMPLICIT NONE
+    REAL*8 r, dphidr
+    REAL*8 k(0:5), k1, k2, k3, k4
+    INTEGER i
+    k(0) = -0.161539351212d1
+    k(1) = 0.329193195820d2
+    k(2) = -0.245830404172d3
+    k(3) = 0.840217873656d3
+    k(4) = -0.136938125679d4
+    k(5) = 0.905623694715d3
+    k1 = 0.252868d0
+    k2 = 0.15252d0
+    k3 = 0.38d0
+    k4 = 1.96d0
+    dphidr = 0d0
+    if (r .le. 7.5d0) then
+        if (r .gt. 2.45d0) then
+            do i=2,6
+                dphidr = dphidr - (i-1)*k(i-1)/r**dble(i)
+            enddo
+        else
+            dphidr = -k2 - k3*k4*dexp(k4*(2.45d0-r))
+        endif
+    endif
+    der_phi_Li = dphidr
+    return
+END FUNCTION der_phi_Li
+
 REAL*8 FUNCTION phi_li_2009(r)
     IMPLICIT NONE
     REAL*8, intent(in) :: r
@@ -81,11 +111,6 @@ REAL*8 FUNCTION phi_pb_2012(r)
     PARAMETER(n=3,k=8)
     REAL*8 r, phi, a(1:n,0:k), rp(1:4)
     COMMON/BelashchenkoPb/a,rp
-    ! print*, rp
-    ! do m = 0, k
-    !     print*, a(:,m)
-    ! enddo
-    ! stop
     phi = 0d0
     if ( r .gt. 2.60d0 ) then
        do i = 1, n
@@ -101,6 +126,29 @@ REAL*8 FUNCTION phi_pb_2012(r)
     phi_pb_2012 = phi
     return
 END FUNCTION phi_pb_2012
+
+REAL*8 FUNCTION der_phi_Pb_2012(r)
+    IMPLICIT NONE
+    INTEGER i, n, m, k
+    PARAMETER(n=3,k=8)
+    REAL*8 r, dphi, a(1:n,0:k), rp(1:4)
+    COMMON/BelashchenkoPb/a,rp
+    dphi = 0d0
+    if ( r .gt. 2.60d0 ) then
+       do i = 1, n
+          do m = 1, k
+          if ((r .gt. rp(i)).and.(r .le. rp(i+1))) then
+             dphi = dphi + m*a(i,m)*(r-rp(i+1))**(m-1)
+          endif
+          enddo
+       enddo
+    else
+       dphi = 3.99326d0 - 5.488d0 * dexp(1.96d0*(2.60d0-r))
+    endif
+    der_phi_Pb_2012 = dphi
+    return
+END FUNCTION der_phi_Pb_2012
+
 
 SUBROUTINE electro(r,psi,dpsidr,p1,p2)
 ! returns the electronic density of the LM
@@ -249,3 +297,114 @@ SUBROUTINE CORRECCIO_YUKAWA(r, pot, i, j, X1)
 
     return
 END SUBROUTINE CORRECCIO_YUKAWA
+
+REAL*8 FUNCTION phi_Na(r)
+              IMPLICIT NONE
+              REAL*8 r, potene
+              REAL*8 rm(1:11), b(2:11,0:6)
+              INTEGER i, m, n
+
+              rm(1) = 2.55d0
+              rm(2) = 2.80d0
+              rm(3) = 2.95d0
+              rm(4) = 3.45d0
+              rm(5) = 3.95d0
+              rm(6) = 4.45d0
+              rm(7) = 4.95d0
+              rm(8) = 5.45d0
+              rm(9) = 5.95d0
+              rm(10) = 7.45d0
+              rm(11) = 10.78d0
+              
+              open(97, file = "Bmn.table")
+              read(97,*)
+              do i = 2, 11
+                 read(97,*) m, b(i,0), b(i,1), b(i,2), b(i,3), &
+                 b(i,4), b(i,5), b(i,6)
+              enddo
+              close(97)
+
+
+              potene = 0d0
+              if (r .le. rm(11)) then
+              if (r .gt. rm(1)) then
+                 do m = 2, 11
+                    if ((r.gt.rm(m-1)).and.(r.le.rm(m))) then
+                       potene = potene + b(m,0)
+                       do n = 1, 6
+                          potene = potene + b(m,n)*(r-rm(m))**n
+                       enddo
+                    endif
+                 enddo
+              else
+                 potene = 0.786149d0*(dexp(1.2d0*(rm(1)-r)))
+              endif
+              endif
+              phi_Na = potene
+              return
+END FUNCTION phi_Na
+
+
+REAL*8 FUNCTION phi_K(r)
+              IMPLICIT NONE
+              REAL*8 r, potene
+
+              potene = 0d0
+              if (r .le. 9.57d0) then
+              if (r .gt. 3.60d0) then
+                 potene = -0.84432914577684d2 + 0.16516874958198d4/r &
+                 - 0.18050026911001d5/r**2 + 0.12158970338571d6/r**3 &
+                 - 0.52145119211160d6/r**4 + 0.13954378228164d7/r**5 &
+                 - 0.21278483968480d7/r**6 + 0.14119174994173d7/r**7 &
+                 + 0.18351869172267d1*r
+              else
+                 potene = 0.183253d0 + 0.201781d0*(3.60d0-r) + &
+                 0.14d0*(dexp(1.96d0*(3.60d0-r)) - 1d0)
+              endif
+              endif
+              phi_K = potene
+              return
+END FUNCTION phi_K
+
+REAL*8 FUNCTION phi_Rb(r)
+              IMPLICIT NONE
+              REAL*8 r, potene
+
+              potene = 0d0
+              if (r .le. 14.35d0) then
+              if (r .gt. 3.70d0) then
+                 potene = 0.31906474916390d2 - 0.81743392122167d3/r &
+                 + 0.11276093229851d5/r**2 - 0.91581958116768d5/r**3 &
+                 + 0.45029175720846d6/r**4 - 0.13200477580999d7/r**5 &
+                 + 0.21301998697094d7/r**6 - 0.14604995446672d7/r**7 &
+                 - 0.51504928921871d0*r
+     
+              else
+                 potene = 0.132908d0 + 0.040299d0*(3.70d0-r) + &
+                 0.1d0*(dexp(1.96d0*(3.70d0-r)) - 1d0)
+              endif
+              endif
+              phi_Rb = potene
+              return
+END FUNCTION phi_Rb
+
+REAL*8 FUNCTION phi_Cs(r)
+              IMPLICIT NONE
+              REAL*8 r, potene
+
+              potene = 0d0
+              if (r .le. 13.15d0) then
+              if (r .gt. 4.10d0) then
+                 potene = 0.51907030067928d2 - 0.12479851981327d4/r &
+                 + 0.16306707660557d5/r**2 - 0.12646718140722d6/r**3 &
+                 + 0.59624909313173d6/r**4 - 0.16732489265181d7/r**5 &
+                 + 0.25662773481467d7/r**6 - 0.16534122249114d7/r**7 &
+                 - 0.90071934553194d0*r
+              else
+                 potene = 0.0917676d0 + 0.0609714d0*(4.10d0-r) + &
+                 0.0729672d0*(dexp(1.75d0*(4.10d0-r)) - 1d0)
+              endif
+              endif
+              phi_Cs = potene
+              return
+END FUNCTION phi_Cs

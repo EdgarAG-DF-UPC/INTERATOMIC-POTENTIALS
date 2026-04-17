@@ -1,20 +1,28 @@
 PROGRAM ARRELS
     IMPLICIT NONE
-    REAL*8 phi_Zhou, phi_Li_Awad, phi_Pb_2012, phi_Li, r0
-    REAL*8 re, fe, rhoe, alpha, beta, A, B, kappa, lambda, Fn(0:3), F0(0:3), eta, FFe
+    REAL*8 r_0, r_e
+    REAL*8 phi_Zhou, phi_Li_Awad, phi_Pb_2012, phi_Li, phi_Na, phi_K, phi_Rb, phi_Cs
+    REAL*8 der_phi_Zhou, der_phi_Li_Awad, der_phi_Pb_2012, der_phi_Li
+    REAL*8 re, fe, rhoe, rhos, alpha, beta, A, B, kappa, lambda, Fn(0:3), F0(0:3), eta, FFe
     REAL*8 PSI(0:6), Ae(1:7), Be(1:7), Ce(1:7), me ! EAM Li-Li
     INTEGER m
     REAL*8 aaa(1:3,0:8), rp(1:4) ! EAM Pb-Pb
     CHARACTER*3 aim ! ---------     "    "    -------- 
-    EXTERNAL phi_Zhou, phi_Li_Awad, phi_Pb_2012, phi_Li
-    COMMON /Zhou/ re, fe, rhoe, alpha, beta, A, B, kappa, lambda, Fn, F0, eta, FFe
+    EXTERNAL phi_Zhou, phi_Li_Awad, phi_Pb_2012, phi_Li, phi_Na, phi_K, phi_Rb, phi_Cs
+    EXTERNAL der_phi_Zhou, der_phi_Li_Awad, der_phi_Pb_2012, der_phi_Li
+    COMMON /Zhou/ re, fe, rhoe, rhos, alpha, beta, A, B, kappa, lambda, Fn, F0, eta, FFe
     COMMON /BelashchenkoLi/ PSI,Ae,Be,Ce,me
     COMMON /BelashchenkoPb/ aaa,rp
 
     print*, "### Pb - Zhou ###"
-    call PARAMETRES_ZHOU("Pb", "04", re, fe, rhoe, alpha, beta, A, B, kappa, lambda, Fn, F0, eta, FFe)
-    call BISECTION(phi_Zhou,3d0,3.5d0,1d-4,r0)
-    print*, "SOLUCIO: r0 = ", r0, "Å"
+    call PARAMETRES_ZHOU("Pb", "04", re, fe, rhoe, rhos, alpha, beta, A, B, kappa, lambda, Fn, F0, eta, FFe)
+    print*, "parameters are set"
+    call BISECTION(phi_Zhou,3d0,3.5d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+    call BISECTION(der_phi_Zhou,3d0,5d0,1d-4,r_e)
+    print*, "SOLUCIO: re = ", r_e, "Å"
 
     print*, ""
     print*, ""
@@ -28,11 +36,19 @@ PROGRAM ARRELS
         read(97,*) aim, aaa(1,m), aaa(2,m), aaa(3,m)
     enddo
     close(97)
-    call BISECTION(phi_Pb_2012,3d0,3.5d0,1d-4,r0)
-    print*, "SOLUCIO: r0 = ", r0, "Å"
+    print*, "V(r_0) = 0"
+    call BISECTION(phi_Pb_2012,3d0,3.5d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+    call BISECTION(der_phi_Pb_2012,3d0,4d0,1d-4,r_e)
+    print*, "SOLUCIO: re = ", r_e, "Å"
+
 
     print*, ""
     print*, ""
+
+
     print*, "### Li - Belashchenko ###"
     me = 1.5d0 
     PSI(0) = 1d0 
@@ -66,15 +82,71 @@ PROGRAM ARRELS
     Ce(5) =  -1.000d0!Belashchenko
     Ce(6) = 11.0d0 !Belashchenko
     Ce(7) =  0.000d0!Belashchenko
-    call BISECTION(phi_Li,2.5d0,3d0,1d-4,r0)
-    print*, "SOLUCIO: r0 = ", r0, "Å"
+    call BISECTION(phi_Li,2.5d0,3d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+    call BISECTION(der_phi_Li,3d0,5d0,1d-4,r_e)
+    print*, "SOLUCIO: re = ", r_e, "Å"
 
 
     print*, ""
     print*, ""
     print*, "### Li - Awad ###"
-    call BISECTION(phi_Li_Awad,2.5d0,3d0,1d-4,r0)
-    print*, "SOLUCIO: r0 = ", r0, "Å"
+    call BISECTION(phi_Li_Awad,2.5d0,3d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+    call BISECTION(der_phi_Li_Awad,3d0,3.5d0,1d-4,r_e)
+    print*, "SOLUCIO: re = ", r_e, "Å"
+
+
+    print*, ""
+    print*, ""
+    print*, "### Na - Belashchenko ###"
+    call BISECTION(phi_Na,2d0,5d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+!    print*, "V'(r_e) = 0"
+!    call BISECTION(der_phi_Na,3d0,3.5d0,1d-4,r_e)
+!    print*, "SOLUCIO: re = ", r_e, "Å"
+
+
+    print*, ""
+    print*, ""
+    print*, "### K - Belashchenko ###"
+    call BISECTION(phi_K,2d0,5d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+
+
+
+    print*, ""
+    print*, ""
+    print*, "### Rb - Belashchenko ###"
+    call BISECTION(phi_Rb,2d0,5d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+
+
+
+    print*, ""
+    print*, ""
+    print*, "### Cs - Belashchenko ###"
+    call BISECTION(phi_Cs,2d0,5d0,1d-4,r_0)
+    print*, "SOLUCIO: r0 = ", r_0, "Å"
+    print*, "-----------------"
+    print*, "V'(r_e) = 0"
+
+
+!    do m = 0, 1000
+!        write(98,*) m*0.01d0, phi_Li(m*0.01d0), phi_Na(m*0.01d0), phi_K(m*0.01d0), &
+!                    phi_Rb(m*0.01d0), phi_Cs(m*0.01d0)
+!    enddo
+
+
 
 END PROGRAM ARRELS
 SUBROUTINE BISECTION(funcio,AA,BB,eps,arrel)
@@ -93,11 +165,6 @@ SUBROUTINE BISECTION(funcio,AA,BB,eps,arrel)
     
     nmax = 10000
     
-    ! print*, nint(dlog((B-A)/eps)/dlog(2d0)) +1
-    
-    !nmax = nint(dlog((B-A)/eps)/dlog(2d0)) +1
-    
-    ! print*, nmax
     
     do i = 1, nmax
        dif = dabs(B-A)
